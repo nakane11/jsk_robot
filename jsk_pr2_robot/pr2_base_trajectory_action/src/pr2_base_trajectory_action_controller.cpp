@@ -183,7 +183,14 @@ namespace pr2_base_trajectory_action {
     active_traj_->motionAtTime(now.toSec(), next_motion);
     // calc error
     BaseMotion desired_motion, error_motion;
-    active_traj_->motionAtTime(joints_.real_latest_time.toSec(), desired_motion);
+    if (!active_traj_->motionAtTime(joints_.real_latest_time.toSec(), desired_motion))
+    {
+      // The latest odom is older than the start of the new trajectory
+      // (segments[0].start_time = now - 0.001 in setTrajectory). desired_motion
+      // keeps its default values (velocity DBL_MAX), which would command every
+      // axis at its velocity limit for this cycle. Skip until a newer odom arrives.
+      return;
+    }
     error_motion.x.position = desired_motion.x.position - joints_.x.position;
     error_motion.y.position = desired_motion.y.position - joints_.y.position;
     error_motion.yaw.position = angles::shortest_angular_distance(joints_.yaw.position,
