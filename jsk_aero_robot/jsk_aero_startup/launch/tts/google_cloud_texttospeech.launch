@@ -48,6 +48,7 @@
     <env name="GOOGLE_CLOUD_TEXTTOSPEECH_CACHE_ENABLED" value="$(arg cache)" />
     <rosparam subst_value="true">
       speaking_rate: $(arg japanese_speed)
+      device: plughw:2,0
     </rosparam>
   </node>
 </launch>

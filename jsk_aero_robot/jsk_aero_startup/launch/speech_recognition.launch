@@ -1,10 +1,10 @@
 <launch>
   <arg name="launch_sound_play" default="true" />
 
-  <arg name="engine" default="GoogleCloud" />
+  <arg name="engine" default="Google" />
   <arg name="language" default="ja-JP" />
   <arg name="continuous" default="true" />
-  <arg name="google_cloud_credentials_json" default="/etc/opt/jsk/robot/google-speech-recognition.json"/>
+  <arg name="google_cloud_credentials_json" default="/etc/opt/jsk/robot/eternal-byte-236613-4bc6962824d1.json"/>
 
   <!-- audio capture from microphone -->
   <node name="audio_capture"
@@ -27,6 +27,8 @@
       language: $(arg language)
       continuous: $(arg continuous)
       google_cloud_credentials_json: $(arg google_cloud_credentials_json)
+      enable_sound_effect: false
+      self_cancellation: false
     </rosparam>
   </node>
 

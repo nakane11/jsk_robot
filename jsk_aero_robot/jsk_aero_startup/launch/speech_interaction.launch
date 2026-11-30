@@ -1,15 +1,20 @@
 <launch>
 
   <!-- Bringup Text to Speech -->
-  <include file="$(find jsk_aero_startup)/launch/tts/google_cloud_texttospeech.launch" >
+  <!-- <include file="$(find jsk_aero_startup)/launch/tts/google_cloud_texttospeech.launch" > -->
+  <!-- </include> -->
+  <include file="$(find voicevox)/launch/voicevox_texttospeech.launch" >
+    <arg name="host" value="192.168.97.180"/>
+    <arg name="port" value="50021"/>
+    <arg name="use_plugin" value="true"/>
   </include>
 
   <include file="$(find jsk_aero_startup)/launch/speech_recognition.launch" >
   </include>
 
-  <node name="interactive_chat_node"
-        pkg="jsk_aero_startup" type="interactive_chat_node.py"
-        output="screen" >
-  </node>
+  <!-- <node name="interactive_chat_node" -->
+  <!--       pkg="jsk_aero_startup" type="interactive_chat_node.py" -->
+  <!--       output="screen" > -->
+  <!-- </node> -->
 
 </launch>

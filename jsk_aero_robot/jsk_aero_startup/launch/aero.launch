@@ -1,14 +1,14 @@
 <launch>
   <arg name="use_teleop" default="true"/>
-  <arg name="use_ik_teleop" default="true"/>
+  <arg name="use_ik_teleop" default="false"/>
   <arg name="use_base" default="true"/>
   <arg name="use_sensors" default="true"/>
   <arg name="use_speech_interaction" default="true"/>
-  <arg name="use_diagnostics" default="true" />
+  <arg name="use_diagnostics" default="false" />
   <arg name="spot_file" default="$(find jsk_aero_startup)/rooms/610/spot.yaml"/>
   <!--arg name="machine" default="$(optenv AERO_REMOTE aerov)"/-->
 
-  <include file="$(find jsk_aero_startup)/aero.machine"/>
+ <include file="$(find jsk_aero_startup)/aero.machine"/>
 
   <!-- Bringup Minimal Aero -->
   <include file="$(find jsk_aero_startup)/launch/aero_bringup.launch"/>
@@ -21,8 +21,10 @@
       <arg name="joy_dev" value="/dev/sensors/ps4joy" />
     </include>
 
-    <include file="$(find aero_teleop)/launch/aero_teleop.launch"
+    <include file="$(find aero_teleop)/launch/aero_teleop2.launch"
              unless="$(arg use_ik_teleop)">
+      <arg name="joy_dev" value="/dev/sensors/8bitdo_joy" />
+      <arg name="joy_config" value="8bitdo" />
     </include>
   </group>
 
@@ -37,6 +39,8 @@
     <!--arg name="machine" value="$(arg machine)"/-->
   </include>
 
+  <include file="$(find orbbec_camera)/launch/femto_bolt.launch"/>
+
   <!-- Bringup Spot Manager -->
   <include file="$(find aero_std)/launch/spot_manager.launch">
     <arg name="file" value="$(arg spot_file)" />
@@ -48,9 +52,9 @@
   </include>
 
   <!-- seed hand server -->
-  <node name="seedhand_server"
-        pkg="seedhand_std" type="seedhand_server"
-        output="screen"/>
+  <!-- <node name="seedhand_server" -->
+  <!--       pkg="seedhand_std" type="seedhand_server" -->
+  <!--       output="screen"/> -->
 
   <!-- Buffer Server -->
   <node name="tf2_buffer_server"
@@ -64,7 +68,7 @@
            if="$(arg use_diagnostics)" >
   </include>
 
-  <node name="finish_launch_sound"
-        pkg="jsk_aero_startup" type="boot_sound.py" />
+  <!-- <node name="finish_launch_sound" -->
+  <!--       pkg="jsk_aero_startup" type="boot_sound.py" /> -->
 
 </launch>
