@@ -7,6 +7,11 @@
     <arg name="host" value="192.168.97.180"/>
     <arg name="port" value="50021"/>
     <arg name="use_plugin" value="true"/>
+    <!-- Play on the speaker. PulseAudio's default sink may become the
+         ReSpeaker output (nothing is heard, and its 6ch input loops the
+         playback back into speech recognition) depending on USB order. -->
+    <env name="PULSE_SINK"
+         value="alsa_output.usb-Lenovo_Lenovo_USB_Soundbar-00.analog-stereo"/>
   </include>
 
   <include file="$(find jsk_aero_startup)/launch/speech_recognition.launch" >
