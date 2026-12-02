@@ -4,7 +4,7 @@
   <!-- <include file="$(find jsk_aero_startup)/launch/tts/google_cloud_texttospeech.launch" > -->
   <!-- </include> -->
   <include file="$(find voicevox)/launch/voicevox_texttospeech.launch" >
-    <arg name="host" value="192.168.97.180"/>
+    <arg name="host" value="100.122.226.14"/>
     <arg name="port" value="50021"/>
     <arg name="use_plugin" value="true"/>
     <!-- Play on the speaker. PulseAudio's default sink may become the
