@@ -1,0 +1,21 @@
+[Unit]
+Description=ROS Master (roscore)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+
+# ROSのセットアップをsourceしてroscoreを起動
+ExecStart=/bin/bash -c 'source /opt/ros/noetic/setup.bash && export ROS_IP=100.90.41.113 && export ROS_MASTER_URI=http://$ROS_IP:11311 && exec roscore -p 11311'
+
+# roscoreが落ちたら再起動
+Restart=on-failure
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

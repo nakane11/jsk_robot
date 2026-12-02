@@ -1,0 +1,64 @@
+#!/bin/bash
+# aero-net: switch the robot's WiFi profile by symlinks
+#   aero-net                     ... show current state
+#   sudo aero-net jsk300m        ... JSK300M  (wlp4s0 192.168.96.215)
+#   sudo aero-net sanshiro       ... sanshiro (wlp4s0 133.11.216.215)
+#   sudo aero-net <name> --force ... even while jsk-aero-startup is running
+#
+# Profiles: <dir of this script>/<name>/{interfaces,wpa_supplicant.conf}
+#   (jsk_aero_startup/aero_net/; wpa_supplicant.conf holds the PSK and is git-ignored)
+# Switching points these symlinks at the profile:
+#   /etc/network/interfaces, /etc/wpa_supplicant/wpa_supplicant.conf
+# ROS always uses tailscale (ROS_IP=100.90.41.113), so it does not change here.
+# LiDAR (192.168.96.220) is always reached through enp2s0 = 192.168.96.215.
+set -e
+PROF=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)   # /usr/local/bin/aero-net is a symlink
+IF=wlp4s0
+declare -A DEST=(
+  [interfaces]=/etc/network/interfaces
+  [wpa_supplicant.conf]=/etc/wpa_supplicant/wpa_supplicant.conf
+)
+
+current() {
+  local t; t=$(readlink /etc/network/interfaces 2>/dev/null) || { echo "unknown (not a symlink)"; return; }
+  basename "$(dirname "$t")"
+}
+
+show() {
+  echo "profile : $(current)"
+  for f in "${!DEST[@]}"; do printf '  %-42s -> %s\n' "${DEST[$f]}" "$(readlink "${DEST[$f]}" || echo '(file)')"; done
+  echo "wifi    : $(iwgetid -r "$IF" 2>/dev/null || echo '-')"
+  ip -br -4 addr show "$IF"; ip -br -4 addr show enp2s0; ip -br -4 addr show tailscale0 2>/dev/null || true
+  ip route | grep '^default' || echo "no default route"
+  echo "services: roscore=$(systemctl is-active roscore) jsk-aero-startup=$(systemctl is-active jsk-aero-startup)"
+}
+
+profiles() { for d in "$PROF"/*/; do [ -f "$d/interfaces" ] && basename "$d"; done | tr '\n' ' '; }
+
+name="$1"; force="$2"
+if [ -z "$name" ] || [ "$name" = status ]; then show; echo "profiles: $(profiles)"; exit 0; fi
+
+p="$PROF/$name"
+[ -f "$p/interfaces" ] || { echo "no profile: $name (available: $(profiles))"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+for f in "${!DEST[@]}"; do
+  [ -f "$p/$f" ] && continue
+  echo "missing $p/$f"
+  [ -f "$p/$f.example" ] && echo "  create it from the example (it is git-ignored):" \
+    && echo "  cp $p/$f.example $p/$f && chmod 600 $p/$f && edit psk"
+  exit 1
+done
+if [ "$(systemctl is-active jsk-aero-startup)" = active ] && [ "$force" != --force ]; then
+  echo "jsk-aero-startup is running. Stop it first (make sure the robot is safe):"
+  echo "  sudo systemctl stop jsk-aero-startup"
+  echo "or add --force."
+  exit 1
+fi
+
+echo "switch: $(current) -> $name"
+ifdown "$IF" || true          # with the config that brought it up
+ip addr flush dev enp2s0 || true
+for f in "${!DEST[@]}"; do ln -sfn "$p/$f" "${DEST[$f]}"; done
+ifup "$IF"
+echo
+show

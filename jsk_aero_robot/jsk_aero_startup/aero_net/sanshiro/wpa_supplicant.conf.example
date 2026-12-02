@@ -1,0 +1,6 @@
+# Copy to wpa_supplicant.conf (git-ignored) and set the real psk:
+#   cp wpa_supplicant.conf.example wpa_supplicant.conf && chmod 600 wpa_supplicant.conf
+network={
+	ssid="sanshiro"
+	psk="PASSWORD"
+}

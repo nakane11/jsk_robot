@@ -1,0 +1,22 @@
+auto lo
+iface lo inet loopback
+
+auto enp2s0
+allow-hotplug enp2s0
+iface enp2s0 inet manual
+
+auto wlp4s0
+allow-hotplug wlp4s0
+  iface wlp4s0 inet static
+  address 192.168.96.215
+  netmask 255.255.252.0
+  gateway 192.168.96.253
+  dns-nameservers 8.8.8.8 1.1.1.1
+  dns-search jsk.imi.i.u-tokyo.ac.jp
+  wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
+  pre-up /sbin/iw dev wlp4s0 set power_save off
+  pre-up /sbin/ifup enp2s0
+  post-up /usr/sbin/parprouted enp2s0 wlp4s0
+  post-down /usr/bin/killall /usr/sbin/parprouted
+  post-up /sbin/ip addr add 192.168.96.215/22 dev enp2s0
+  post-down /sbin/ifdown enp2s0

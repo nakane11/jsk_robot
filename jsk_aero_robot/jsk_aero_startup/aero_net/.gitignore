@@ -1,0 +1,2 @@
+# WiFi passwords (PSK): never commit
+*/wpa_supplicant.conf

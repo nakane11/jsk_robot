@@ -1,0 +1,21 @@
+auto lo
+iface lo inet loopback
+
+auto enp2s0
+allow-hotplug enp2s0
+iface enp2s0 inet manual
+
+# sanshiro: no parprouted. enp2s0 only talks to the LiDAR (192.168.96.220).
+auto wlp4s0
+allow-hotplug wlp4s0
+iface wlp4s0 inet static
+  address 133.11.216.215
+  netmask 255.255.255.0
+  gateway 133.11.216.254
+  dns-nameservers 133.11.216.240 8.8.8.8 1.1.1.1
+  dns-search jsk.imi.i.u-tokyo.ac.jp
+  wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
+  pre-up /sbin/iw dev wlp4s0 set power_save off
+  pre-up /sbin/ifup enp2s0
+  post-up /sbin/ip addr replace 192.168.96.215/24 dev enp2s0
+  post-down /sbin/ifdown enp2s0
