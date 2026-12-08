@@ -18,5 +18,5 @@ allow-hotplug wlp4s0
   pre-up /sbin/ifup enp2s0
   post-up /usr/sbin/parprouted enp2s0 wlp4s0
   post-down /usr/bin/killall /usr/sbin/parprouted
-  post-up /sbin/ip addr add 192.168.96.215/22 dev enp2s0
+  post-up /sbin/ip addr replace 192.168.96.215/22 dev enp2s0
   post-down /sbin/ifdown enp2s0
