@@ -1,0 +1,14 @@
+auto lo
+iface lo inet loopback
+
+# sim: internet through the SIM in the USB 5G dongle (Compal Tributo 5G, enx<MAC>).
+# NetworkManager brings it up by DHCP ("Wired connection 1"), so it is not listed here.
+# WiFi stays down. wlp4s0 is listed without auto only so NetworkManager keeps it unmanaged.
+iface wlp4s0 inet manual
+
+# enp2s0 only talks to the LiDAR (192.168.96.220).
+auto enp2s0
+allow-hotplug enp2s0
+iface enp2s0 inet static
+  address 192.168.96.215
+  netmask 255.255.255.0

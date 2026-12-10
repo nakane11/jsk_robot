@@ -3,10 +3,12 @@
 #   aero-net                     ... show current state
 #   sudo aero-net jsk300m        ... JSK300M  (wlp4s0 192.168.96.215)
 #   sudo aero-net sanshiro       ... sanshiro (wlp4s0 133.11.216.215)
+#   sudo aero-net sim            ... SIM in the USB 5G dongle (DHCP by NetworkManager), WiFi down
 #   sudo aero-net <name> --force ... even while jsk-aero-startup is running
 #
 # Profiles: <dir of this script>/<name>/{interfaces,wpa_supplicant.conf}
-#   (jsk_aero_startup/aero_net/; wpa_supplicant.conf holds the PSK and is git-ignored)
+#   (jsk_aero_startup/aero_net/; wpa_supplicant.conf holds the PSK and is git-ignored,
+#    needed only when interfaces has wpa-conf)
 # Switching points these symlinks at the profile:
 #   /etc/network/interfaces, /etc/wpa_supplicant/wpa_supplicant.conf
 # ROS always uses tailscale (ROS_IP=100.90.41.113), so it does not change here.
@@ -28,7 +30,7 @@ show() {
   echo "profile : $(current)"
   for f in "${!DEST[@]}"; do printf '  %-42s -> %s\n' "${DEST[$f]}" "$(readlink "${DEST[$f]}" || echo '(file)')"; done
   echo "wifi    : $(iwgetid -r "$IF" 2>/dev/null || echo '-')"
-  ip -br -4 addr show "$IF"; ip -br -4 addr show enp2s0; ip -br -4 addr show tailscale0 2>/dev/null || true
+  ip -br -4 addr | grep -vE '^(lo|docker)' || true
   ip route | grep '^default' || echo "no default route"
   echo "services: roscore=$(systemctl is-active roscore) jsk-aero-startup=$(systemctl is-active jsk-aero-startup)"
 }
@@ -41,7 +43,9 @@ if [ -z "$name" ] || [ "$name" = status ]; then show; echo "profiles: $(profiles
 p="$PROF/$name"
 [ -f "$p/interfaces" ] || { echo "no profile: $name (available: $(profiles))"; exit 1; }
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+needs() { [ "$1" = interfaces ] || grep -q wpa-conf "$p/interfaces"; }
 for f in "${!DEST[@]}"; do
+  needs "$f" || continue
   [ -f "$p/$f" ] && continue
   echo "missing $p/$f"
   [ -f "$p/$f.example" ] && echo "  create it from the example (it is git-ignored):" \
@@ -57,8 +61,15 @@ fi
 
 echo "switch: $(current) -> $name"
 ifdown "$IF" || true          # with the config that brought it up
+ifdown enp2s0 || true         # static in the sim profile
 ip addr flush dev enp2s0 || true
-for f in "${!DEST[@]}"; do ln -sfn "$p/$f" "${DEST[$f]}"; done
-ifup "$IF"
+for f in "${!DEST[@]}"; do
+  if needs "$f"; then ln -sfn "$p/$f" "${DEST[$f]}"; fi
+done
+if grep -qE "^auto[[:space:]]+$IF\b" "$p/interfaces"; then
+  ifup "$IF"                  # brings up enp2s0 in its pre-up
+else
+  ifup -a                     # no WiFi: enp2s0 only (the dongle is NetworkManager's)
+fi
 echo
 show
